@@ -381,6 +381,12 @@ p:last-child { margin-bottom: 0; }
   height: 29vh;
   max-height: 300px;
 }
+body.rs-browse-page {
+  background: #fbfaf7;
+}
+.rs-browse-page .rs-bg-doodle-wrap {
+  display: none;
+}
 .rs-bg-doodle-svg {
   width: 100%;
   height: 100%;
@@ -1359,12 +1365,75 @@ table, .ui-table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
 /* --------------------------------------------------------------------------
    Marketplace Listing Cards & Bespoke Oatside Category Vector Art
    -------------------------------------------------------------------------- */
-.ui-filter-card { padding: 1.05rem 1.2rem; margin-bottom: 1.5rem; }
+.ui-filter-dock {
+  margin-bottom: 1.5rem;
+}
+.ui-filter-card { padding: 1.05rem 1.2rem; }
+.ui-filter-sidebar-head {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
 .ui-filter-bar {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1.1fr) auto;
   gap: 0.75rem;
   align-items: end;
+}
+
+@keyframes ui-sidebar-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 1025px) {
+  .rs-browse-page .ui-main {
+    transition: padding-left 280ms var(--ease-spring);
+  }
+  .rs-browse-page.is-filter-sidebar .ui-main {
+    padding-left: max(1.25rem, calc(280px + 1.25rem - (100vw - 1140px) / 2));
+  }
+  .ui-filter-card.is-sidebar {
+    position: fixed;
+    top: 80px;
+    left: 1.25rem;
+    width: 260px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    z-index: 30;
+    margin-bottom: 0;
+    padding: 1.1rem 1.15rem;
+    box-shadow: var(--shadow-md);
+    animation: ui-sidebar-slide-in 260ms var(--ease-spring) both;
+  }
+  .ui-filter-card.is-sidebar .ui-filter-sidebar-head {
+    display: flex;
+  }
+  .ui-filter-card.is-sidebar .ui-filter-bar {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+  .ui-filter-card.is-sidebar .ui-filter-actions {
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+  }
+  .ui-filter-card.is-sidebar .ui-filter-actions .ui-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
 .ui-item-card {

@@ -147,8 +147,10 @@ def verification_document(request, pk, kind):
         raise Http404
     try:
         handle = f.open("rb")
-    except (FileNotFoundError, OSError) as exc:
-        raise Http404("Verification document not found.") from exc
+    except Exception as exc:
+        if isinstance(exc, (FileNotFoundError, OSError)) or exc.__class__.__name__ == "ClientError":
+            raise Http404("Verification document not found.") from exc
+        raise
     return FileResponse(handle, filename=f.name.rsplit("/", 1)[-1])
 
 

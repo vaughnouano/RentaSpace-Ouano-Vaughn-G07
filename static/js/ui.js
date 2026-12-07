@@ -144,6 +144,52 @@
     recalc();
   }
 
+  // 6b. Browse page: dock search/filter bar into a fixed left sidebar on scroll
+  var filterDock = document.querySelector("[data-browse-filter-dock]");
+  var filterForm = document.querySelector("[data-browse-filter-form]");
+  if (filterDock && filterForm) {
+    var isSidebar = false;
+    var dockHeight = 0;
+
+    var updateFilterDock = function () {
+      var isDesktop = window.innerWidth >= 1025;
+      if (!isDesktop) {
+        if (isSidebar) {
+          isSidebar = false;
+          filterForm.classList.remove("is-sidebar");
+          document.body.classList.remove("is-filter-sidebar");
+          filterDock.style.minHeight = "";
+        }
+        return;
+      }
+
+      if (!isSidebar) {
+        dockHeight = filterForm.offsetHeight;
+      }
+
+      var rect = filterDock.getBoundingClientRect();
+      var threshold = isSidebar ? 76 : 68;
+      var shouldBeSidebar = rect.bottom < threshold;
+
+      if (shouldBeSidebar !== isSidebar) {
+        isSidebar = shouldBeSidebar;
+        if (isSidebar) {
+          filterDock.style.minHeight = dockHeight + "px";
+          filterForm.classList.add("is-sidebar");
+          document.body.classList.add("is-filter-sidebar");
+        } else {
+          filterForm.classList.remove("is-sidebar");
+          document.body.classList.remove("is-filter-sidebar");
+          filterDock.style.minHeight = "";
+        }
+      }
+    };
+
+    window.addEventListener("scroll", updateFilterDock, { passive: true });
+    window.addEventListener("resize", updateFilterDock, { passive: true });
+    updateFilterDock();
+  }
+
   if (prefersReduced) return;
 
   // 7. Interactive Spotlight Sheen & Subtle Apple-Card 3D Micro-Tilt on Interactive Cards
