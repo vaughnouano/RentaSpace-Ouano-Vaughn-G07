@@ -1,13 +1,12 @@
-from django.conf import settings
 from django.contrib.auth.models import AbstractUser
-from django.core.files.storage import FileSystemStorage
+from django.core.files.storage import storages
 from django.core.validators import FileExtensionValidator, RegexValidator
 from django.db import models
 
 
 def private_storage():
-    """Verification documents are stored outside MEDIA_ROOT (never publicly served)."""
-    return FileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT)
+    """Verification documents are stored outside public media (never publicly served)."""
+    return storages["private_media"]
 
 
 phone_validator = RegexValidator(
