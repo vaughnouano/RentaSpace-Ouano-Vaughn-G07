@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Browse Rentals - RentaSpace{% endblock %}
+{% block body_class %}rs-browse-page{% endblock %}
 {% block content %}
 <div class="ui-page-header ui-animate-in">
   <div>
@@ -8,33 +9,39 @@
   </div>
 </div>
 
-<form method="get" class="ui-card ui-filter-card ui-animate-in">
-  <div class="ui-filter-bar">
-    <div class="ui-field" style="margin:0">
-      <label class="ui-label" for="id_q">Keyword</label>
-      <input id="id_q" class="input" type="text" name="q" value="{{ q }}" placeholder="Search items, businesses, or descriptions...">
+<div class="ui-filter-dock" data-browse-filter-dock>
+  <form method="get" class="ui-card ui-filter-card ui-animate-in" data-browse-filter-form>
+    <div class="ui-filter-sidebar-head" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Filter Rentals</span>
     </div>
-    <div class="ui-field" style="margin:0">
-      <label class="ui-label" for="id_cat">Category</label>
-      <select id="id_cat" class="input" name="category">
-        <option value="">All categories</option>
-        {% for c in categories %}
-          <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
-        {% endfor %}
-      </select>
+    <div class="ui-filter-bar">
+      <div class="ui-field" style="margin:0">
+        <label class="ui-label" for="id_q">Keyword</label>
+        <input id="id_q" class="input" type="text" name="q" value="{{ q }}" placeholder="Search items, businesses, or descriptions...">
+      </div>
+      <div class="ui-field" style="margin:0">
+        <label class="ui-label" for="id_cat">Category</label>
+        <select id="id_cat" class="input" name="category">
+          <option value="">All categories</option>
+          {% for c in categories %}
+            <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="ui-field" style="margin:0">
+        <label class="ui-label" for="id_loc">Location</label>
+        <input id="id_loc" class="input" type="text" name="location" value="{{ location }}" placeholder="e.g. Cebu City">
+      </div>
+      <div class="ui-row ui-filter-actions" style="gap:0.45rem;flex-wrap:nowrap">
+        <button class="ui-btn ui-btn-brand" type="submit">Search</button>
+        {% if q or selected_category or location %}
+          <a class="ui-btn ui-btn-secondary" href="{% url 'browse_items' %}">Clear</a>
+        {% endif %}
+      </div>
     </div>
-    <div class="ui-field" style="margin:0">
-      <label class="ui-label" for="id_loc">Location</label>
-      <input id="id_loc" class="input" type="text" name="location" value="{{ location }}" placeholder="e.g. Cebu City">
-    </div>
-    <div class="ui-row" style="gap:0.45rem;flex-wrap:nowrap">
-      <button class="ui-btn ui-btn-brand" type="submit">Search</button>
-      {% if q or selected_category or location %}
-        <a class="ui-btn ui-btn-secondary" href="{% url 'browse_items' %}">Clear</a>
-      {% endif %}
-    </div>
-  </div>
-</form>
+  </form>
+</div>
 
 {% if items %}
 <section class="ui-items-grid ui-stagger" aria-label="Rental listings">
