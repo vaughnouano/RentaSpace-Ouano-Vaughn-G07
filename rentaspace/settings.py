@@ -1,6 +1,7 @@
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 import dj_database_url
 from django.contrib.messages import constants as message_constants
@@ -147,11 +148,76 @@ MEDIA_ROOT = BASE_DIR / "media"                 # public: profile & listing phot
 PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"  # private: ID / proof documents
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
+SUPABASE_S3_ENDPOINT_URL = os.getenv("SUPABASE_S3_ENDPOINT_URL", "").strip()
+SUPABASE_S3_REGION = os.getenv("SUPABASE_S3_REGION", "ap-southeast-1").strip()
+SUPABASE_S3_ACCESS_KEY_ID = os.getenv("SUPABASE_S3_ACCESS_KEY_ID", "").strip()
+SUPABASE_S3_SECRET_ACCESS_KEY = os.getenv("SUPABASE_S3_SECRET_ACCESS_KEY", "").strip()
+SUPABASE_MEDIA_BUCKET = os.getenv("SUPABASE_MEDIA_BUCKET", "media").strip()
+SUPABASE_PRIVATE_BUCKET = os.getenv("SUPABASE_PRIVATE_BUCKET", "private-media").strip()
+
+USE_SUPABASE_STORAGE = (
+    not RUNNING_TESTS
+    and bool(SUPABASE_S3_ENDPOINT_URL)
+    and bool(SUPABASE_S3_ACCESS_KEY_ID)
+    and bool(SUPABASE_S3_SECRET_ACCESS_KEY)
+)
+
+if USE_SUPABASE_STORAGE:
+    _s3_host = urlparse(SUPABASE_S3_ENDPOINT_URL).netloc
+    _public_host = _s3_host.replace(".storage.supabase.co", ".supabase.co")
+    _s3_common = {
+        "access_key": SUPABASE_S3_ACCESS_KEY_ID,
+        "secret_key": SUPABASE_S3_SECRET_ACCESS_KEY,
+        "endpoint_url": SUPABASE_S3_ENDPOINT_URL,
+        "region_name": SUPABASE_S3_REGION,
+        "addressing_style": "path",
+        "signature_version": "s3v4",
+        "default_acl": None,
+        "file_overwrite": False,
+    }
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                **_s3_common,
+                "bucket_name": SUPABASE_MEDIA_BUCKET,
+                "querystring_auth": False,
+                "url_protocol": "https:",
+                "custom_domain": f"{_public_host}/storage/v1/object/public/{SUPABASE_MEDIA_BUCKET}",
+            },
+        },
+        "private_media": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                **_s3_common,
+                "bucket_name": SUPABASE_PRIVATE_BUCKET,
+                "querystring_auth": True,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+else:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "private_media": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+            "OPTIONS": {"location": PRIVATE_MEDIA_ROOT},
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 
 # ---------------------------------------------------------------- Security
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
@@ -159,3 +225,18 @@ X_FRAME_OPTIONS = "DENY"
 if _env_bool("DJANGO_SECURE_COOKIES", default=not DEBUG):
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
