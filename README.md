@@ -4,10 +4,12 @@
 
 ### The marketplace built specifically for rentals
 
-**IT317 – IT Project Management · Section G9**
+**IT317 – IT Project Management · Section G07**
 Cebu Institute of Technology – University · College of Computer Studies
 
 **Project Manager / Product Owner:** Vaughn Ouano  ·  **Project Sponsor:** Instructor Jomarie Amparo
+
+**Live Deployment:** https://rentaspace-dief.onrender.com  ·  **Final SRS:** [`docs/RentaSpace-Ouano-Vaughn-G07-SRS.pdf`](docs/RentaSpace-Ouano-Vaughn-G07-SRS.pdf)
 
 </div>
 
@@ -137,13 +139,40 @@ python manage.py runserver
 
 ## Demo Accounts
 
-Created by `seed_demo`. Log in with the username **or** the email.
+Created by `seed_demo` (and available on the live Render deployment). Log in with the username **or** the email.
 
 | Role | Username | Email | Password |
 |---|---|---|---|
 | Admin | `admin` | admin@rentaspace.test | `RentaSpace123!` |
 | Business Owner | `owner` | owner@rentaspace.test | `RentaSpace123!` |
 | Customer | `customer` | customer@rentaspace.test | `RentaSpace123!` |
+
+---
+
+## Deployment (Render + Supabase)
+
+- **Live URL:** https://rentaspace-dief.onrender.com
+- **Platform:** Render Web Service (deployed from the `main` branch)
+- **Database & Storage:** Supabase PostgreSQL (Session Pooler) + Supabase Storage (S3 protocol)
+
+### Deployment Steps Followed
+1. **Supabase Setup**
+   - Created a Supabase PostgreSQL project and copied the **Session Pooler** URI (port `5432`, IPv4-compatible) for `DATABASE_URL`.
+   - Created two Supabase Storage buckets: `media` (Public, for listing photos, profile photos, and storefront banners) and `private-media` (Private, for business verification documents).
+   - Generated S3 access keys under **Storage → Settings → S3 Configuration**.
+2. **Render Web Service Setup**
+   - Connected the GitHub repository (`RentaSpace-Ouano-Vaughn-G07`) and set the deploy branch to `main`.
+   - **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
+   - **Start Command:** `gunicorn rentaspace.wsgi:application`
+3. **Environment Variables on Render**
+   - `DJANGO_SECRET_KEY` — production secret key
+   - `DJANGO_DEBUG` — `False`
+   - `DJANGO_ALLOWED_HOSTS` — `rentaspace-dief.onrender.com`
+   - `DJANGO_CSRF_TRUSTED_ORIGINS` — `https://rentaspace-dief.onrender.com`
+   - `DATABASE_URL` — Supabase Session Pooler connection string
+   - `SUPABASE_S3_ENDPOINT_URL`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`, `SUPABASE_MEDIA_BUCKET=media`, `SUPABASE_PRIVATE_BUCKET=private-media`
+4. **Verification**
+   - Seeded demo accounts and sample listings (`python manage.py seed_demo`) and verified HTTPS login, role-based dashboards, booking availability, Supabase Storage image uploads, and custom `404` error handling on invalid URLs.
 
 ---
 
@@ -285,10 +314,9 @@ rentaspace/
 
 Storefronts → Rental listings → Search by category/location/keyword → Booking with live availability → Payments → AI rental assistant → Reporting dashboard.
 
-## Known Limitations (Phase 3)
+## Known Limitations & Future Work
 
-- Profile photos, listing photos, storefront banners, and verification documents use local disk storage (`MEDIA_ROOT` / `PRIVATE_MEDIA_ROOT`); production deployment will integrate Supabase Storage.
-- Payments, AI rental assistant, and advanced reporting tiles remain placeholders ("Coming soon") pending Phase 4.
+- Payments/invoicing, AI rental assistant, and advanced reporting tiles remain placeholders ("Coming soon") pending future work.
 - Browser only, single language and currency (`PHP`), per the project charter.
 
 ---
