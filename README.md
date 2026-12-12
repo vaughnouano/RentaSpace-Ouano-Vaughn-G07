@@ -144,7 +144,7 @@ Created by `seed_demo` (and available on the live Render deployment). Log in wit
 | Role | Username | Email | Password |
 |---|---|---|---|
 | Admin | `admin` | admin@rentaspace.test | `RentaSpace123!` |
-| Business Owner | `owner` | owner@rentaspace.test | `RentaSpace123!` |
+| Business Owner | `owner` | olivia@rentaspace.test | `RentaSpace123!` |
 | Customer | `customer` | customer@rentaspace.test | `RentaSpace123!` |
 
 ---
